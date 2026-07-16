@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameTime Blog Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --surface: #F4F8FB;
+    --surface-2: #EAF2F8;
+    --surface-3: #DCEAF3;
+    --line: rgba(0,89,147,0.18);
+    --primary: #005993;
+    --primary-light: #3E82AD;
+    --primary-dark: #003E68;
+    --text: #12222E;
+    --text-muted: #5B7688;
+    --danger: #C4433B;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Montserrat', sans-serif;
+    min-height: 100vh;
+  }
+
+  .app {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+  }
+
+  /* ---- header / signature ---- */
+  .header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+
+  .brand-eyebrow {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--primary);
+    margin: 0 0 6px;
+  }
+
+  .brand-title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 40px;
+    line-height: 1;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+
+  .brand-title span { color: var(--primary); }
+
+  .brand-sub {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin: 8px 0 0;
+    max-width: 440px;
+  }
+
+  /* ---- monkey-bar divider ---- */
+  .bars {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 4px 0 28px;
+  }
+  .bars .rung {
+    width: 22px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--surface-3);
+  }
+  .bars .rung:nth-child(3n+1) { background: var(--primary); }
+  .bars .rung:nth-child(3n+2) { background: var(--primary-light); }
+  .bars .rung:nth-child(3n+3) { background: var(--primary); }
+
+  /* ---- layout ---- */
+  .grid {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (max-width: 860px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 2px 14px rgba(0,89,147,0.06);
+  }
+
+  .panel h2 {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 19px;
+    margin: 0 0 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 18px 0 6px;
+  }
+  label:first-of-type { margin-top: 0; }
+
+  input[type="text"], textarea {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 11px 12px;
+    color: var(--text);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+  }
+  textarea { resize: vertical; min-height: 64px; }
+
+  input::placeholder, textarea::placeholder { color: rgba(175,201,188,0.55); }
+  input:focus-visible, textarea:focus-visible, button:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill {
+    -webkit-text-fill-color: var(--text);
+    -webkit-box-shadow: 0 0 0px 1000px var(--surface-2) inset;
+    box-shadow: 0 0 0px 1000px var(--surface-2) inset;
+    transition: background-color 9999s ease-in-out 0s;
+    caret-color: var(--text);
+  }
+
+  .link-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .link-remove {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--text-muted);
+    border-radius: 8px;
+    width: 38px;
+    cursor: pointer;
+    font-size: 15px;
+  }
+  .link-remove:hover { border-color: var(--danger); color: var(--danger); }
+
+  .add-link {
+    background: none;
+    border: 1px dashed var(--line);
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 4px;
+  }
+  .add-link:hover { border-color: var(--primary); }
+  .add-link:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .generate-btn {
+    width: 100%;
+    margin-top: 22px;
+    background: var(--primary);
+    color: #FFFFFF;
+    border: none;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    padding: 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+  .generate-btn:hover:not(:disabled) { background: var(--primary-dark); }
+  .generate-btn:active:not(:disabled) { transform: scale(0.98); }
+  .generate-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .error-box {
+    margin-top: 14px;
+    background: rgba(255,107,107,0.12);
+    border: 1px solid rgba(255,107,107,0.4);
+    color: #B23A32;
+    font-size: 13px;
+    padding: 10px 12px;
+    border-radius: 10px;
+  }
+
+  /* ---- progress ---- */
+  .progress {
+    margin-top: 20px;
+  }
+  .progress-steps {
+    display: flex;
+    align-items: center;
+  }
+  .progress-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+  }
+  .progress-dot {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--surface-3);
+    border: 2px solid var(--line);
+    flex-shrink: 0;
+    transition: all 0.3s ease;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+  }
+  .progress-dot.active {
+    background: var(--primary-light);
+    border-color: var(--primary-light);
+    animation: swing 0.6s ease-in-out infinite alternate;
+  }
+  .progress-dot.done {
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+  @keyframes swing {
+    from { transform: translateY(0); }
+    to { transform: translateY(-3px); }
+  }
+  .progress-bar-link {
+    flex: 1;
+    height: 3px;
+    background: var(--surface-3);
+    margin: 0 2px;
+  }
+  .progress-bar-link.done { background: var(--primary); }
+  .progress-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 10px;
+    font-family: 'Montserrat', sans-serif;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .progress-dot.active { animation: none; }
+  }
+
+  /* ---- output ---- */
+  .output-empty {
+    color: var(--text-muted);
+    font-size: 14px;
+    text-align: center;
+    padding: 60px 20px;
+  }
+  .output-empty .big {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 20px;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .output-title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 28px;
+    line-height: 1.2;
+    margin: 0 0 12px;
+  }
+
+  .output-meta {
+    background: var(--surface-2);
+    border-left: 3px solid var(--primary-light);
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--text-muted);
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 22px;
+  }
+  .output-meta strong { color: var(--text); font-family: 'Montserrat', sans-serif; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; display: block; margin-bottom: 4px; }
+
+  .output-body {
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  .output-body h2 { font-family: 'Montserrat', sans-serif; font-size: 21px; margin: 28px 0 10px; color: var(--primary-light); }
+  .output-body h3 { font-family: 'Montserrat', sans-serif; font-size: 17px; margin: 22px 0 8px; }
+  .output-body a { color: var(--primary); }
+  .output-body p { margin: 0 0 14px; }
+  .output-body ul, .output-body ol { padding-left: 22px; margin-bottom: 14px; }
+  .output-body strong { color: var(--primary-light); }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <div>
+      <p class="brand-eyebrow">GameTime Content Tools</p>
+      <h1 class="brand-title">Blog <span>Studio</span></h1>
+      <p class="brand-sub">Enter a topic, audience, and product links — get a GameTime-voiced post built to answer real search questions.</p>
+    </div>
+  </div>
+
+  <div class="bars" aria-hidden="true">
+    <div class="rung"></div><div class="rung"></div><div class="rung"></div>
+    <div class="rung"></div><div class="rung"></div><div class="rung"></div>
+    <div class="rung"></div><div class="rung"></div><div class="rung"></div>
+  </div>
+
+  <div class="grid">
+    <!-- LEFT: FORM -->
+    <div class="panel">
+      <h2>✏️ New Post</h2>
+
+      <label for="topic">Topic</label>
+      <input type="text" id="topic" placeholder="e.g. Benefits of sensory play for toddlers">
+
+      <label for="audience">Target audience</label>
+      <input type="text" id="audience" placeholder="e.g. parents of children ages 2-5">
+
+      <label>Product / resource links <span style="text-transform:none;font-weight:400;">(up to 5)</span></label>
+      <div id="linkRows"></div>
+      <button class="add-link" id="addLinkBtn" onclick="addLinkRow()">+ Add link</button>
+
+      <button class="generate-btn" id="generateBtn" onclick="generatePost()">Generate blog post</button>
+
+      <div class="progress" id="progressWrap" style="display:none;">
+        <div class="progress-steps">
+          <div class="progress-step">
+            <div class="progress-dot" id="dot1">🌤️</div>
+          </div>
+          <div class="progress-bar-link" id="bar1"></div>
+          <div class="progress-step">
+            <div class="progress-dot" id="dot2">🪜</div>
+          </div>
+          <div class="progress-bar-link" id="bar2"></div>
+          <div class="progress-step">
+            <div class="progress-dot" id="dot3">🎯</div>
+          </div>
+        </div>
+        <p class="progress-label" id="progressLabel">Scoping search queries…</p>
+      </div>
+
+      <div class="error-box" id="errorBox" style="display:none;"></div>
+    </div>
+
+    <!-- RIGHT: OUTPUT -->
+    <div class="panel" id="outputPanel">
+      <div class="output-empty" id="outputEmpty">
+        <div class="big">Nothing generated yet</div>
+        Fill in a topic and audience on the left, then hit Generate.
+      </div>
+      <div id="outputContent" style="display:none;">
+        <h1 class="output-title" id="outTitle"></h1>
+        <div class="output-meta"><strong>Meta description</strong><span id="outMeta"></span></div>
+        <div class="output-body" id="outBody"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let linkCount = 0;
+let currentPost = null;
+
+function addLinkRow(label, url) {
+  if (linkCount >= 5) return;
+  linkCount++;
+  const row = document.createElement('div');
+  row.className = 'link-row';
+  row.id = 'linkRow' + linkCount;
+  row.innerHTML = `
+    <input type="text" placeholder="Label (e.g. Beat Club drums)" class="link-label" value="${label ? escapeAttr(label) : ''}">
+    <input type="text" placeholder="https://www.gametime.com/..." class="link-url" value="${url ? escapeAttr(url) : ''}">
+    <button class="link-remove" onclick="removeLinkRow(${linkCount})" aria-label="Remove link">✕</button>
+  `;
+  document.getElementById('linkRows').appendChild(row);
+  document.getElementById('addLinkBtn').disabled = linkCount >= 5;
+}
+
+function removeLinkRow(id) {
+  const row = document.getElementById('linkRow' + id);
+  if (row) row.remove();
+  linkCount = document.querySelectorAll('.link-row').length;
+  document.getElementById('addLinkBtn').disabled = linkCount >= 5;
+}
+
+function escapeAttr(s) {
+  return String(s).replace(/"/g, '&quot;');
+}
+
+function getLinks() {
+  const rows = document.querySelectorAll('.link-row');
+  const links = [];
+  rows.forEach(row => {
+    const label = row.querySelector('.link-label').value.trim();
+    const url = row.querySelector('.link-url').value.trim();
+    if (label && url) links.push({ label, url });
+  });
+  return links;
+}
+
+function showError(msg) {
+  const box = document.getElementById('errorBox');
+  box.textContent = msg;
+  box.style.display = 'block';
+}
+function clearError() {
+  document.getElementById('errorBox').style.display = 'none';
+}
+
+function setProgress(step) {
+  const dots = ['dot1', 'dot2', 'dot3'];
+  const bars = ['bar1', 'bar2'];
+  const labels = ['Scoping search queries…', "Drafting in GameTime's voice…", 'Polishing title & CTA…'];
+  dots.forEach((id, i) => {
+    const el = document.getElementById(id);
+    el.classList.remove('active', 'done');
+    if (i < step) el.classList.add('done');
+    else if (i === step) el.classList.add('active');
+  });
+  bars.forEach((id, i) => {
+    document.getElementById(id).classList.toggle('done', i < step);
+  });
+  if (labels[step]) document.getElementById('progressLabel').textContent = labels[step];
+}
+
+async function generatePost() {
+  clearError();
+  const topic = document.getElementById('topic').value.trim();
+  const audience = document.getElementById('audience').value.trim();
+  const links = getLinks();
+
+  if (!topic || !audience) {
+    showError('Please fill in both a topic and target audience.');
+    return;
+  }
+
+  const btn = document.getElementById('generateBtn');
+  btn.disabled = true;
+  btn.textContent = 'Generating…';
+  document.getElementById('progressWrap').style.display = 'block';
+  setProgress(0);
+
+  const progressTimer1 = setTimeout(() => setProgress(1), 1800);
+  const progressTimer2 = setTimeout(() => setProgress(2), 3600);
+
+  try {
+    const response = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topic, audience, links })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || ('Request failed with status ' + response.status));
+    }
+
+    clearTimeout(progressTimer1);
+    clearTimeout(progressTimer2);
+    setProgress(3);
+
+    currentPost = {
+      topic, audience, links,
+      title: data.title,
+      metaDescription: data.metaDescription,
+      body: data.body
+    };
+
+    renderOutput(currentPost);
+
+  } catch (err) {
+    console.error(err);
+    showError('Something went wrong generating the post: ' + err.message);
+  } finally {
+    clearTimeout(progressTimer1);
+    clearTimeout(progressTimer2);
+    btn.disabled = false;
+    btn.textContent = 'Generate blog post';
+    setTimeout(() => { document.getElementById('progressWrap').style.display = 'none'; }, 600);
+  }
+}
+
+function renderOutput(post) {
+  document.getElementById('outputEmpty').style.display = 'none';
+  document.getElementById('outputContent').style.display = 'block';
+  document.getElementById('outTitle').textContent = post.title;
+  document.getElementById('outMeta').textContent = post.metaDescription;
+  document.getElementById('outBody').innerHTML = marked.parse(post.body || '');
+}
+
+/* init */
+addLinkRow();
+</script>
+</body>
+</html>
